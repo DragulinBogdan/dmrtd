@@ -580,8 +580,11 @@ class PACE {
 
       if (cipherAlgo == CipherAlgorithm.AES){
         _log.debug("PACE.decryptNonce; Cipher algorithm: AES");
-        AESCipher aesCipher128 = AESChiperSelector.getChiper(size: KEY_LENGTH.s128);
-        Uint8List decryptedNonce = aesCipher128.decrypt(data: nonce, key: k_pi);
+        // Fix: use the protocol's key length (was hardcoded s128, which broke
+        // AES-192/256 PACE — e.g. id-PACE-ECDH-GM-AES-CBC-CMAC-256). K_pi is
+        // sized to keyLength, so the cipher must match.
+        AESCipher aesCipher = AESChiperSelector.getChiper(size: keyLength);
+        Uint8List decryptedNonce = aesCipher.decrypt(data: nonce, key: k_pi);
         _log.sdVerbose("PACE.decryptNonce; Decrypted nonce: ${decryptedNonce.hex()}");
         return decryptedNonce;
       }
